@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import ReactDOM from "react-dom";
 import styles from "./page.module.css";
 
 interface PipelineResult {
@@ -203,6 +204,15 @@ function InventoryTab() {
     }
   }
 
+  useEffect(() => {
+    if (!formOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setFormOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [formOpen]);
+
   return (
     <div className={styles.inventoryContainer}>
       <div className={styles.inventoryHeader}>
@@ -218,69 +228,86 @@ function InventoryTab() {
         </div>
       )}
 
-      {formOpen && (
-        <div className={styles.formCard}>
-          <h3 className={styles.formCardTitle}>{editItem ? "Edit Item" : "New Item"}</h3>
-          <form onSubmit={handleSave} className={styles.inventoryForm}>
-            <div className={styles.fieldRow}>
-              <label className={styles.fieldLabel}>Name *</label>
-              <input
-                className={styles.input}
-                value={formName}
-                onChange={(e) => setFormName(e.target.value)}
-                placeholder="Item name"
-                required
+      {formOpen && typeof document !== "undefined" && ReactDOM.createPortal(
+        <div
+          className={styles.modalOverlay}
+          onClick={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }}
+        >
+          <div className={styles.modalDialog}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.formCardTitle}>{editItem ? "Edit Item" : "New Item"}</h3>
+              <button
+                type="button"
+                className={styles.modalCloseBtn}
+                onClick={() => setFormOpen(false)}
+                aria-label="Close"
                 disabled={saving}
-              />
+              >
+                ×
+              </button>
             </div>
-            <div className={styles.fieldRow}>
-              <label className={styles.fieldLabel}>Description</label>
-              <input
-                className={styles.input}
-                value={formDesc}
-                onChange={(e) => setFormDesc(e.target.value)}
-                placeholder="Optional description"
-                disabled={saving}
-              />
-            </div>
-            <div className={styles.fieldRowGroup}>
+            <form onSubmit={handleSave} className={styles.inventoryForm}>
               <div className={styles.fieldRow}>
-                <label className={styles.fieldLabel}>Quantity</label>
+                <label className={styles.fieldLabel}>Name *</label>
                 <input
                   className={styles.input}
-                  type="number"
-                  min="0"
-                  value={formQty}
-                  onChange={(e) => setFormQty(e.target.value)}
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  placeholder="Item name"
+                  required
                   disabled={saving}
                 />
               </div>
               <div className={styles.fieldRow}>
-                <label className={styles.fieldLabel}>Unit</label>
+                <label className={styles.fieldLabel}>Description</label>
                 <input
                   className={styles.input}
-                  value={formUnit}
-                  onChange={(e) => setFormUnit(e.target.value)}
-                  placeholder="pcs"
+                  value={formDesc}
+                  onChange={(e) => setFormDesc(e.target.value)}
+                  placeholder="Optional description"
                   disabled={saving}
                 />
               </div>
-            </div>
-            {formError && (
-              <div className={styles.error} style={{ marginTop: 0 }}>
-                {formError}
+              <div className={styles.fieldRowGroup}>
+                <div className={styles.fieldRow}>
+                  <label className={styles.fieldLabel}>Quantity</label>
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="0"
+                    value={formQty}
+                    onChange={(e) => setFormQty(e.target.value)}
+                    disabled={saving}
+                  />
+                </div>
+                <div className={styles.fieldRow}>
+                  <label className={styles.fieldLabel}>Unit</label>
+                  <input
+                    className={styles.input}
+                    value={formUnit}
+                    onChange={(e) => setFormUnit(e.target.value)}
+                    placeholder="pcs"
+                    disabled={saving}
+                  />
+                </div>
               </div>
-            )}
-            <div className={styles.formActions}>
-              <button type="button" className={styles.buttonSecondary} onClick={() => setFormOpen(false)} disabled={saving}>
-                Cancel
-              </button>
-              <button type="submit" className={styles.button} disabled={saving || !formName.trim()}>
-                {saving ? "Saving…" : editItem ? "Update" : "Create"}
-              </button>
-            </div>
-          </form>
-        </div>
+              {formError && (
+                <div className={styles.error} style={{ marginTop: 0 }}>
+                  {formError}
+                </div>
+              )}
+              <div className={styles.formActions}>
+                <button type="button" className={styles.buttonSecondary} onClick={() => setFormOpen(false)} disabled={saving}>
+                  Cancel
+                </button>
+                <button type="submit" className={styles.button} disabled={saving || !formName.trim()}>
+                  {saving ? "Saving…" : editItem ? "Update" : "Create"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
       )}
 
       {loading ? (
