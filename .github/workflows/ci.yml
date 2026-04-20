@@ -24,3 +24,5 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          DATABASE_URL: mongodb://dummy:dummy@localhost:27017/testdb?authSource=admin
