@@ -3,6 +3,23 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const { id } = params;
+    const item = await prisma.inventoryItem.findUnique({ where: { id } });
+    if (!item) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    return NextResponse.json(item);
+  } catch (error) {
+    console.error("GET /api/inventory/[id] error:", error);
+    return NextResponse.json({ error: "Failed to fetch item" }, { status: 500 });
+  }
+}
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }

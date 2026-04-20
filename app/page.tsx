@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import ReactDOM from "react-dom";
 import styles from "./page.module.css";
 
@@ -330,7 +331,11 @@ function InventoryTab() {
             <tbody>
               {items.map((item) => (
                 <tr key={item.id} className={styles.tr}>
-                  <td className={styles.td}>{item.name}</td>
+                  <td className={styles.td}>
+                    <Link href={`/inventory/${item.id}`} className={styles.itemLink}>
+                      {item.name}
+                    </Link>
+                  </td>
                   <td className={styles.td + " " + styles.tdMuted}>{item.description ?? "—"}</td>
                   <td className={styles.td}>{item.quantity}</td>
                   <td className={styles.td}>{item.unit}</td>
@@ -339,6 +344,9 @@ function InventoryTab() {
                   </td>
                   <td className={styles.td}>
                     <div className={styles.rowActions}>
+                      <Link href={`/inventory/${item.id}`} className={styles.actionBtn}>
+                        View
+                      </Link>
                       <button className={styles.actionBtn} onClick={() => openEdit(item)}>
                         Edit
                       </button>
