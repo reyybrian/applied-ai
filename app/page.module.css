@@ -396,6 +396,17 @@
   color: #475569;
 }
 
+.itemLink {
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.itemLink:hover {
+  color: #818cf8;
+  text-decoration: underline;
+}
+
 .rowActions {
   display: flex;
   gap: 0.5rem;
