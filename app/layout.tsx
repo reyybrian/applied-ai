@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Applied AI",
-  description: "AI orchestration pipeline POC",
+  description: "Inventory management system",
 };
 
 export default function RootLayout({

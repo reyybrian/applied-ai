@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAuth, requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,14 +9,18 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    const session = await requireAuth();
+    requirePermission(session, "inventory", "read");
+
     const { id } = params;
     const item = await prisma.inventoryItem.findUnique({ where: { id } });
     if (!item) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     return NextResponse.json(item);
-  } catch (error) {
-    console.error("GET /api/inventory/[id] error:", error);
+  } catch (err) {
+    if (err instanceof NextResponse) return err;
+    console.error("GET /api/inventory/[id] error:", err);
     return NextResponse.json({ error: "Failed to fetch item" }, { status: 500 });
   }
 }
@@ -25,6 +30,9 @@ export async function PATCH(
   { params }: { params: { id: string } }
 ) {
   try {
+    const session = await requireAuth();
+    requirePermission(session, "inventory", "write");
+
     const { id } = params;
     const body = await req.json().catch(() => ({}));
     const { name, description, quantity, unit } = body;
@@ -41,8 +49,9 @@ export async function PATCH(
     });
 
     return NextResponse.json(item);
-  } catch (error) {
-    console.error("PATCH /api/inventory/[id] error:", error);
+  } catch (err) {
+    if (err instanceof NextResponse) return err;
+    console.error("PATCH /api/inventory/[id] error:", err);
     return NextResponse.json({ error: "Failed to update item" }, { status: 500 });
   }
 }
@@ -52,11 +61,15 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
+    const session = await requireAuth();
+    requirePermission(session, "inventory", "write");
+
     const { id } = params;
     await prisma.inventoryItem.delete({ where: { id } });
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("DELETE /api/inventory/[id] error:", error);
+  } catch (err) {
+    if (err instanceof NextResponse) return err;
+    console.error("DELETE /api/inventory/[id] error:", err);
     return NextResponse.json({ error: "Failed to delete item" }, { status: 500 });
   }
 }
